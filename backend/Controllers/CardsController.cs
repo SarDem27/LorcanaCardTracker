@@ -2,40 +2,42 @@ using Microsoft.AspNetCore.Mvc;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Linq;
+using LorcanaBackend.Data;
+using LorcanaBackend.Models;
 
-[ApiController]
-[Route("api/[controller]")]
-public class CardsController : ControllerBase
+namespace LorcanaBackend.Controllers
 {
-    private readonly ApplicationDbContext _context;
-
-    public CardsController(ApplicationDbContext context)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CardsController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    // GET api/cards -> local database
-    [HttpGet]
-    public IActionResult GetAllCards()
-    {
-        return Ok(_context.Cards.ToList());
-    }
+        public CardsController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-    // POST api/cards -> add to local database
-    [HttpPost]
-    public IActionResult AddCard(Card card)
-    {
-        _context.Cards.Add(card);
-        _context.SaveChanges();
-        return Ok(card);
-    }
+        [HttpGet]
+        public IActionResult GetAllCards()
+        {
+            return Ok(_context.Cards.ToList());
+        }
 
-    // GET api/cards/lorcana -> fetch from Lorcana API
-    [HttpGet("lorcana")]
-    public async Task<IActionResult> GetLorcanaCards()
-    {
-        using var client = new HttpClient();
-        var response = await client.GetStringAsync("https://api.lorcana-api.com/cards/all?page=1");
-        return Ok(response);
+        [HttpPost]
+        public IActionResult AddCard(Card card)
+        {
+            _context.Cards.Add(card);
+            _context.SaveChanges();
+            return Ok(card);
+        }
+
+        [HttpGet("lorcana")]
+        public async Task<IActionResult> GetLorcanaCards()
+        {
+            using var client = new HttpClient();
+            var response = await client.GetStringAsync("https://api.lorcana-api.com/cards/all?page=1");
+            return Ok(response);
+        }
     }
 }
